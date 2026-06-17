@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Kiberone — школа программирования для детей 7–17 лет. Программирование, геймдев, робототехника, дизайн.">
+<title>Kiberone — Школа программирования для детей 7–17 лет</title>
+
+<!-- Google Fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<!-- Three.js (CDN, single-file friendly) -->
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+
+<style>
+/* ============================================================
+   TOKENS / RESET
+   ============================================================ */
+:root{
+  --bg:#0F0F1B;
+  --card:#1E293B;
+  --indigo:#6366F1;
+  --violet:#8B5CF6;
+  --cyan:#22D3EE;
+  --success:#10B981;
+  --text:#F8FAFC;
+  --muted:#94A3B8;
+  --grad:linear-gradient(135deg,#6366F1 0%,#8B5CF6 100%);
+  --radius:4px;
+  --space:8px;
+  --t:0.2s ease;
+  --maxw:1200px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important}
+}
+body{
+  font-family:'Inter',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  font-size:17px;
+  line-height:1.6;
+  overflow-x:hidden;
+  -webkit-font-smoothing:antialiased;
+}
+body.modal-open{overflow:hidden}
+h1,h2,h3,h4{font-family:'Space Grotesk',sans-serif;line-height:1.15;font-weight:700;letter-spacing:-.01em}
+h1{font-size:56px}
+h2{font-size:40px}
+h3{font-size:22px}
+p{color:var(--muted)}
+a{color:var(--indigo);text-decoration:none;transition:color var(--t)}
+a:hover{color:var(--cyan)}
+img{max-width:100%;display:block}
+section{padding:96px 0;position:relative}
+.container{width:100%;max-width:var(--maxw);margin:0 auto;padding:0 24px}
+.eyebrow{color:var(--cyan);font-weight:600;font-size:14px;letter-spacing:.08em;text-transform:uppercase;display:block;margin-bottom:12px}
+.section-head{max-width:680px;margin:0 auto 56px;text-align:center}
+.section-head p{font-size:18px}
+
+/* focus visibility */
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,.tab:focus-visible,.filter-btn:focus-visible{
+  outline:2px solid var(--cyan);outline-offset:3px;border-radius:var(--radius)
+}
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  min-height:48px;padding:0 26px;
+  font-family:'Inter',sans-serif;font-weight:600;font-size:16px;letter-spacing:.05em;
+  border:none;border-radius:var(--radius);cursor:pointer;
+  transition:transform var(--t),box-shadow var(--t),background var(--t);
+  text-align:center;
+}
+.btn-primary{background:var(--grad);color:#fff;box-shadow:0 8px 24px rgba(99,102,241,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 12px 32px rgba(99,102,241,.55);color:#fff}
+.btn-outline{background:transparent;color:var(--text);border:1.5px solid var(--indigo)}
+.btn-outline:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 24px rgba(34,211,238,.25);transform:translateY(-2px)}
+.btn:active{transform:translateY(0)}
+.btn-sm{min-height:44px;padding:0 20px;font-size:15px}
+
+/* ============================================================
+   HEADER
+   ============================================================ */
+.header{
+  position:fixed;top:0;left:0;right:0;z-index:100;
+  background:rgba(15,15,27,.7);backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(148,163,184,.12);
+  transition:background var(--t);
+}
+.nav{display:flex;align-items:center;justify-content:space-between;height:72px}
+.logo{display:flex;align-items:center;gap:10px;font-family:'Space Grotesk';font-weight:700;font-size:22px;color:var(--text)}
+.logo svg{filter:drop-shadow(0 0 8px rgba(34,211,238,.5))}
+.logo span{color:var(--cyan)}
+.menu{display:flex;align-items:center;gap:28px;list-style:none}
+.menu a{color:var(--muted);font-weight:500;font-size:15px;position:relative;padding:4px 0}
+.menu a::after{content:"";position:absolute;left:0;bottom:-2px;width:0;height:2px;background:var(--grad);transition:width var(--t)}
+.menu a:hover,.menu a.active{color:var(--text)}
+.menu a:hover::after,.menu a.active::after{width:100%}
+.nav-cta{display:flex;align-items:center;gap:14px}
+.burger{
+  display:none;width:44px;height:44px;border:none;background:transparent;cursor:pointer;
+  flex-direction:column;justify-content:center;align-items:center;gap:5px;border-radius:var(--radius)
+}
+.burger span{width:24px;height:2px;background:var(--text);border-radius:2px;transition:transform var(--t),opacity var(--t)}
+.burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.burger.open span:nth-child(2){opacity:0}
+.burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* ============================================================
+   HERO
+   ============================================================ */
+#hero{padding:0;min-height:100vh;display:flex;align-items:center;overflow:hidden}
+#hero-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-fallback{position:absolute;inset:0;display:none;align-items:center;justify-content:center;z-index:0}
+.hero-overlay{
+  position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(900px 500px at 70% 30%,rgba(99,102,241,.22),transparent 60%),
+    radial-gradient(700px 500px at 20% 80%,rgba(34,211,238,.16),transparent 60%),
+    linear-gradient(180deg,rgba(15,15,27,.55) 0%,rgba(15,15,27,.85) 100%);
+}
+.hero-inner{position:relative;z-index:2;padding:120px 0 80px}
+.hero-content{max-width:680px}
+.badge{
+  display:inline-flex;align-items:center;gap:8px;
+  padding:8px 16px;margin-bottom:24px;
+  background:rgba(34,211,238,.1);border:1px solid rgba(34,211,238,.35);
+  border-radius:999px;color:var(--cyan);font-size:14px;font-weight:600;
+}
+.badge .dot{width:8px;height:8px;border-radius:50%;background:var(--cyan);box-shadow:0 0 10px var(--cyan);animation:pulse 1.8s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.hero h1{margin-bottom:20px}
+.hero h1 .grad{background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.hero .lead{font-size:20px;max-width:560px;margin-bottom:36px;color:#cbd5e1}
+.hero-actions{display:flex;gap:16px;flex-wrap:wrap}
+
+/* code particles */
+.code-particles{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none}
+.code-particle{
+  position:absolute;top:-40px;color:rgba(34,211,238,.45);font-family:'Space Grotesk',monospace;
+  font-size:14px;font-weight:600;animation:fall linear infinite;text-shadow:0 0 8px rgba(34,211,238,.4)
+}
+@keyframes fall{
+  0%{transform:translateY(-40px);opacity:0}
+  10%{opacity:.7}
+  90%{opacity:.7}
+  100%{transform:translateY(105vh);opacity:0}
+}
+
+/* ============================================================
+   ADVANTAGES
+   ============================================================ */
+.adv-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.adv-card{
+  background:var(--card);border:1px solid rgba(148,163,184,.1);border-radius:var(--radius);
+  padding:32px 24px;transition:transform var(--t),border-color var(--t),box-shadow var(--t);
+}
+.adv-card:hover{transform:translateY(-6px);border-color:rgba(34,211,238,.5);box-shadow:0 12px 40px rgba(34,211,238,.12)}
+.adv-icon{
+  width:56px;height:56px;border-radius:var(--radius);display:flex;align-items:center;justify-content:center;
+  background:rgba(99,102,241,.12);margin-bottom:20px
+}
+.adv-card h3{margin-bottom:8px;font-size:19px}
+.adv-card p{font-size:15px}
+
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;margin-top:64px;text-align:center}
+.stat .num{font-family:'Space Grotesk';font-weight:700;font-size:48px;background:var(--grad);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;line-height:1}
+.stat .label{color:var(--muted);font-size:15px;margin-top:6px}
+
+/* ============================================================
+   COURSES
+   ============================================================ */
+.filters{display:flex;flex-direction:column;gap:16px;align-items:center;margin-bottom:40px}
+.filter-row{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.filter-btn{
+  min-height:44px;padding:0 18px;border:1px solid rgba(148,163,184,.25);background:transparent;
+  color:var(--muted);border-radius:999px;cursor:pointer;font-weight:500;font-size:14px;
+  transition:all var(--t)
+}
+.filter-btn:hover{color:var(--text);border-color:var(--cyan)}
+.filter-btn.active{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(99,102,241,.35)}
+
+.courses-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.course-card{
+  background:var(--card);border:1px solid rgba(148,163,184,.1);border-radius:var(--radius);
+  overflow:hidden;display:flex;flex-direction:column;
+  transition:transform var(--t),box-shadow var(--t),border-color var(--t);
+  position:relative;animation:fadeInUp .4s ease both
+}
+.course-card:hover{transform:translateY(-6px);border-color:rgba(99,102,241,.5);box-shadow:0 16px 40px rgba(99,102,241,.18)}
+.course-thumb{height:160px;position:relative;display:flex;align-items:flex-end;padding:16px}
+.course-thumb .cat{background:rgba(15,15,27,.6);backdrop-filter:blur(6px);color:var(--cyan);font-size:13px;font-weight:600;padding:5px 12px;border-radius:999px;display:inline-flex;align-items:center}
+.course-body{padding:24px;display:flex;flex-direction:column;flex:1}
+.course-body h3{margin-bottom:8px}
+.course-body p{font-size:15px;margin-bottom:16px;flex:1}
+.course-meta{display:flex;gap:16px;color:var(--muted);font-size:14px;margin-bottom:18px;flex-wrap:wrap}
+.course-meta span{display:inline-flex;align-items:center;gap:6px}
+.badge-pop{position:absolute;top:14px;right:14px;z-index:3;padding:6px 13px;font-size:12px;font-weight:700;color:#fff;border-radius:999px;
+  background:linear-gradient(var(--card),var(--card)) padding-box,var(--grad) border-box;border:1.5px solid transparent}
+.no-courses{grid-column:1/-1;text-align:center;padding:60px 20px;color:var(--muted)}
+.no-courses svg{margin-bottom:16px;opacity:.6}
+.no-courses h3{margin-bottom:8px}
+
+/* ============================================================
+   SCHEDULE
+   ============================================================ */
+.tabs{display:flex;gap:8px;justify-content:center;margin-bottom:32px;flex-wrap:wrap}
+.tab{
+  min-height:44px;padding:0 22px;border:1px solid rgba(148,163,184,.2);background:transparent;
+  color:var(--muted);border-radius:var(--radius);cursor:pointer;font-weight:600;font-size:15px;transition:all var(--t)
+}
+.tab:hover{color:var(--text);border-color:var(--cyan)}
+.tab.active{background:var(--card);color:var(--cyan);border-color:var(--cyan)}
+.schedule-panel{display:none;animation:fadeIn .35s ease}
+.schedule-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.table-wrap{overflow-x:auto;border:1px solid rgba(148,163,184,.12);border-radius:var(--radius)}
+table{width:100%;border-collapse:collapse;min-width:600px}
+th,td{padding:16px 18px;text-align:left;border-bottom:1px solid rgba(148,163,184,.1);font-size:15px}
+th{background:var(--card);color:var(--text);font-family:'Space Grotesk';font-weight:600}
+td{color:var(--muted)}
+tr:last-child td{border-bottom:none}
+td .pill{display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:rgba(16,185,129,.12);color:var(--success)}
+.branch-info{text-align:center;color:var(--muted);margin-top:16px;font-size:14px}
+
+/* ============================================================
+   TEACHERS
+   ============================================================ */
+.teachers-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px}
+.teacher-card{background:var(--card);border:1px solid rgba(148,163,184,.1);border-radius:var(--radius);overflow:hidden;text-align:center;transition:transform var(--t),box-shadow var(--t)}
+.teacher-card:hover{transform:translateY(-6px);box-shadow:0 16px 40px rgba(34,211,238,.14)}
+.teacher-photo{height:220px;background-size:cover;background-position:center;position:relative}
+.teacher-photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(30,41,59,.9))}
+.teacher-body{padding:20px}
+.teacher-body h3{font-size:18px;margin-bottom:4px}
+.teacher-body .role{color:var(--cyan);font-size:14px;font-weight:600;margin-bottom:10px}
+.teacher-body p{font-size:14px}
+
+/* ============================================================
+   PORTFOLIO
+   ============================================================ */
+.portfolio-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.project{position:relative;border-radius:var(--radius);overflow:hidden;aspect-ratio:4/3;cursor:pointer}
+.project img{width:100%;height:100%;object-fit:cover;transition:transform .4s ease}
+.project:hover img{transform:scale(1.08)}
+.project .overlay{
+  position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;padding:20px;
+  background:linear-gradient(180deg,transparent 40%,rgba(15,15,27,.92));
+  opacity:0;transition:opacity var(--t)
+}
+.project:hover .overlay,.project:focus-within .overlay{opacity:1}
+.project .overlay h3{font-size:17px;margin-bottom:4px}
+.project .overlay span{color:var(--cyan);font-size:13px;font-weight:600}
+
+/* ============================================================
+   REVIEWS SLIDER
+   ============================================================ */
+.slider{position:relative;max-width:760px;margin:0 auto}
+.slider-track-wrap{overflow:hidden;border-radius:var(--radius)}
+.slider-track{display:flex;cursor:grab;transition:transform .4s cubic-bezier(.22,1,.36,1)}
+.slider-track.dragging{cursor:grabbing;transition:none}
+.review{min-width:100%;padding:40px;background:var(--card);border:1px solid rgba(148,163,184,.1);border-radius:var(--radius)}
+.review .stars{display:flex;gap:4px;margin-bottom:16px}
+.review p{font-size:18px;color:var(--text);margin-bottom:24px;font-style:italic}
+.review .author{display:flex;align-items:center;gap:14px}
+.review .avatar{width:48px;height:48px;border-radius:50%;background:var(--grad);display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk';font-weight:700;color:#fff;font-size:18px}
+.review .author b{display:block;font-family:'Space Grotesk';font-size:16px}
+.review .author small{color:var(--muted)}
+.slider-arrows{display:flex;justify-content:center;gap:14px;margin-top:24px}
+.arrow{width:48px;height:48px;border-radius:50%;border:1px solid rgba(148,163,184,.25);background:transparent;color:var(--text);cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all var(--t)}
+.arrow:hover{border-color:var(--cyan);color:var(--cyan);box-shadow:0 0 18px rgba(34,211,238,.3)}
+.slider-dots{display:flex;gap:8px;justify-content:center;margin-top:18px}
+.dot{width:8px;height:8px;border-radius:50%;background:rgba(148,163,184,.3);border:none;cursor:pointer;transition:all var(--t);padding:0}
+.dot.active{background:var(--cyan);width:24px;border-radius:999px}
+
+/* ============================================================
+   FAQ
+   ============================================================ */
+.faq-list{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:12px}
+.faq-item{background:var(--card);border:1px solid rgba(148,163,184,.1);border-radius:var(--radius);overflow:hidden;transition:border-color var(--t)}
+.faq-item.open{border-color:rgba(99,102,241,.5)}
+.faq-q{width:100%;text-align:left;background:transparent;border:none;color:var(--text);cursor:pointer;
+  padding:20px 24px;font-family:'Space Grotesk';font-weight:600;font-size:17px;display:flex;justify-content:space-between;align-items:center;gap:16px;min-height:44px}
+.faq-q .chev{flex-shrink:0;transition:transform var(--t);color:var(--cyan)}
+.faq-item.open .chev{transform:rotate(180deg)}
+.faq-a{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.faq-a p{padding:0 24px 22px;font-size:16px}
+
+/* ============================================================
+   FORM
+   ============================================================ */
+#form-section{background:linear-gradient(180deg,var(--bg),#0c0c16)}
+.form-wrap{max-width:560px;margin:0 auto;background:var(--card);border:1px solid rgba(148,163,184,.12);border-radius:var(--radius);padding:40px}
+.field{margin-bottom:20px}
+.field label{display:block;font-size:14px;font-weight:600;margin-bottom:8px;color:var(--text)}
+.field input,.field select{
+  width:100%;min-height:48px;padding:0 16px;background:var(--bg);color:var(--text);
+  border:1.5px solid rgba(148,163,184,.2);border-radius:var(--radius);font-family:inherit;font-size:16px;transition:border-color var(--t)
+}
+.field select{padding:12px 16px}
+.field input:focus,.field select:focus{border-color:var(--cyan);outline:none}
+.field input::placeholder{color:#64748b}
+.field.error input,.field.error select{border-color:#f43f5e}
+.field .err-msg{color:#fb7185;font-size:13px;margin-top:6px;display:none}
+.field.error .err-msg{display:block}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+#regForm .btn{width:100%;margin-top:8px}
+
+/* ============================================================
+   MODAL
+   ============================================================ */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:200;background:rgba(7,7,15,.8);backdrop-filter:blur(6px);
+  display:flex;align-items:center;justify-content:center;padding:24px;
+  opacity:0;visibility:hidden;transition:opacity var(--t),visibility var(--t)
+}
+.modal-backdrop.show{opacity:1;visibility:visible}
+.modal{
+  background:var(--card);border:1px solid rgba(34,211,238,.3);border-radius:8px;
+  max-width:420px;width:100%;padding:40px;text-align:center;position:relative;
+  transform:translateY(16px) scale(.98);transition:transform var(--t);box-shadow:0 30px 80px rgba(0,0,0,.6)
+}
+.modal-backdrop.show .modal{transform:none}
+.modal .close{position:absolute;top:14px;right:14px;width:44px;height:44px;border:none;background:transparent;color:var(--muted);font-size:26px;cursor:pointer;border-radius:var(--radius);transition:color var(--t)}
+.modal .close:hover{color:var(--text)}
+.modal .check{width:72px;height:72px;border-radius:50%;background:rgba(16,185,129,.12);display:flex;align-items:center;justify-content:center;margin:0 auto 20px}
+.modal h3{font-size:24px;margin-bottom:10px}
+.modal p{margin-bottom:24px}
+
+/* ============================================================
+   CONTACTS / FOOTER
+   ============================================================ */
+.contacts-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:stretch}
+.contacts-info h2{margin-bottom:24px}
+.contact-line{display:flex;align-items:center;gap:14px;margin-bottom:18px;color:var(--text)}
+.contact-line .ic{width:44px;height:44px;border-radius:var(--radius);background:rgba(99,102,241,.12);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.contact-line small{display:block;color:var(--muted);font-size:13px}
+.socials{display:flex;gap:12px;margin-top:24px}
+.socials a{width:44px;height:44px;border-radius:var(--radius);background:var(--card);border:1px solid rgba(148,163,184,.15);display:flex;align-items:center;justify-content:center;transition:all var(--t)}
+.socials a:hover{border-color:var(--cyan);transform:translateY(-3px);box-shadow:0 0 20px rgba(34,211,238,.25)}
+.map-wrap{border-radius:var(--radius);overflow:hidden;border:1px solid rgba(148,163,184,.15);min-height:340px}
+.map-wrap iframe{width:100%;height:100%;min-height:340px;border:0;filter:grayscale(.3) invert(.92) hue-rotate(180deg)}
+.footer{border-top:1px solid rgba(148,163,184,.12);padding:32px 0}
+.footer .container{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.footer p{font-size:14px}
+
+/* ============================================================
+   SCROLL TOP + REVEAL
+   ============================================================ */
+.to-top{
+  position:fixed;right:24px;bottom:24px;z-index:90;width:48px;height:48px;border-radius:50%;
+  background:var(--grad);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  opacity:0;visibility:hidden;transform:translateY(10px);transition:all var(--t);box-shadow:0 8px 24px rgba(99,102,241,.4)
+}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top:hover{transform:translateY(-3px)}
+.reveal{opacity:0;transform:translateY(30px);transition:opacity .6s ease,transform .6s ease}
+.reveal.in{opacity:1;transform:none}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width:1199px){
+  .adv-grid,.teachers-grid{grid-template-columns:repeat(2,1fr)}
+  .courses-grid{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr);gap:32px}
+  .portfolio-grid{grid-template-columns:repeat(2,1fr)}
+}
+@media (max-width:767px){
+  h1{font-size:32px}
+  h2{font-size:28px}
+  section{padding:64px 0}
+  .menu{
+    position:fixed;top:72px;right:0;left:0;flex-direction:column;align-items:stretch;gap:0;
+    background:rgba(15,15,27,.98);backdrop-filter:blur(14px);
+    border-bottom:1px solid rgba(148,163,184,.12);
+    padding:8px 24px 20px;transform:translateY(-120%);transition:transform .25s ease;z-index:99
+  }
+  .menu.open{transform:translateY(0)}
+  .menu li{border-bottom:1px solid rgba(148,163,184,.08)}
+  .menu a{display:block;padding:14px 0;min-height:44px}
+  .menu a::after{display:none}
+  .burger{display:flex}
+  .nav-cta .btn{display:none}
+  .adv-grid,.courses-grid,.teachers-grid,.portfolio-grid{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stat .num{font-size:38px}
+  .contacts-grid{grid-template-columns:1fr}
+  .form-row{grid-template-columns:1fr}
+  .form-wrap{padding:28px 20px}
+  .hero .lead{font-size:18px}
+  .review{padding:28px 22px}
+  .hero-actions{flex-direction:column;align-items:stretch}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================ HEADER ============================ -->
+<header class="header">
+  <div class="container nav">
+    <a href="#hero" class="logo" aria-label="Kiberone — на главную">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+        <rect x="3" y="3" width="18" height="18" rx="4" stroke="#22D3EE" stroke-width="2"/>
+        <path d="M8 8l-2 4 2 4M16 8l2 4-2 4M13 7l-2 10" stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Kiber<span>one</span>
+    </a>
+    <nav>
+      <ul class="menu" id="menu">
+        <li><a href="#advantages">Преимущества</a></li>
+        <li><a href="#courses">Курсы</a></li>
+        <li><a href="#schedule">Расписание</a></li>
+        <li><a href="#teachers">Преподаватели</a></li>
+        <li><a href="#portfolio">Проекты</a></li>
+        <li><a href="#reviews">Отзывы</a></li>
+        <li><a href="#faq">FAQ</a></li>
+        <li><a href="#contacts">Контакты</a></li>
+      </ul>
+    </nav>
+    <div class="nav-cta">
+      <a href="#form-section" class="btn btn-primary btn-sm">Записаться</a>
+      <button class="burger" id="burger" aria-label="Меню" aria-expanded="false" aria-controls="menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<!-- ============================ HERO ============================ -->
+<section id="hero">
+  <canvas id="hero-canvas" aria-hidden="true"></canvas>
+  <div class="hero-fallback" id="hero-fallback" aria-hidden="true">
+    <svg width="220" height="220" viewBox="0 0 24 24" fill="none">
+      <rect x="3" y="3" width="18" height="18" rx="4" stroke="#6366F1" stroke-width="1.4"/>
+      <path d="M8 8l-2 4 2 4M16 8l2 4-2 4M13 7l-2 10" stroke="#22D3EE" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/>
+    </svg>
+  </div>
+  <div class="code-particles" id="particles" aria-hidden="true"></div>
+  <div class="hero-overlay"></div>
+  <div class="container hero-inner">
+    <div class="hero-content hero">
+      <span class="badge"><span class="dot"></span>Для детей 7–17 лет</span>
+      <h1>Программируй <span class="grad">будущее!</span></h1>
+      <p class="lead">Школа программирования Kiberone — современное IT-образование для детей и подростков. Программирование, геймдев, робототехника и дизайн в формате живых проектов.</p>
+      <div class="hero-actions">
+        <a href="#courses" class="btn btn-primary">Выбрать курс</a>
+        <a href="#form-section" class="btn btn-outline">Пробный урок</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ ADVANTAGES ============================ -->
+<section id="advantages">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Почему Kiberone</span>
+      <h2>Учим думать как программисты</h2>
+      <p>Не зубрёжка, а реальные навыки: дети создают игры, сайты и роботов с первого занятия.</p>
+    </div>
+    <div class="adv-grid">
+      <div class="adv-card reveal">
+        <div class="adv-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M8 6l-4 6 4 6M16 6l4 6-4 6M14 4l-4 16" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Практика с 1-го дня</h3>
+        <p>Каждый урок — готовый мини-проект. Ребёнок видит результат сразу и не теряет мотивацию.</p>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="5" y="7" width="14" height="11" rx="4" stroke="#22D3EE" stroke-width="2"/><circle cx="9" cy="12" r="1.2" fill="#22D3EE"/><circle cx="15" cy="12" r="1.2" fill="#22D3EE"/><path d="M12 7V4" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/></svg>
+        </div>
+        <h3>Малые группы</h3>
+        <p>До 8 человек в группе. Преподаватель успевает уделить внимание каждому ученику.</p>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9L12 2z" stroke="#22D3EE" stroke-width="2" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Сертификаты</h3>
+        <p>По итогам каждого модуля — сертификат и портфолио, которое можно показать и в школе, и в вузе.</p>
+      </div>
+      <div class="adv-card reveal">
+        <div class="adv-icon">
+          <svg width="28" height="28" viewBox="0 0 24 24" fill="none"><rect x="3" y="4" width="18" height="17" rx="3" stroke="#22D3EE" stroke-width="2"/><path d="M3 9h18M8 2v4M16 2v4" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/><path d="M8.5 14l2 2 4-4" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <h3>Удобное расписание</h3>
+        <p>Занятия в будни и выходные, очно и онлайн. Подберём время под загруженность ребёнка.</p>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat reveal"><div class="num" data-count="5000" data-suffix="+">0</div><div class="label">учеников</div></div>
+      <div class="stat reveal"><div class="num" data-count="12" data-suffix="">0</div><div class="label">филиалов в городе</div></div>
+      <div class="stat reveal"><div class="num" data-count="98" data-suffix="%">0</div><div class="label">довольных родителей</div></div>
+      <div class="stat reveal"><div class="num" data-count="40" data-suffix="+">0</div><div class="label">преподавателей</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ COURSES ============================ -->
+<section id="courses">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Направления</span>
+      <h2>Курсы для любого возраста</h2>
+      <p>Фильтруйте по возрасту и направлению — найдём программу под интересы вашего ребёнка.</p>
+    </div>
+
+    <div class="filters reveal">
+      <div class="filter-row" data-group="age" role="group" aria-label="Фильтр по возрасту">
+        <button class="filter-btn active" data-filter="all">Все возрасты</button>
+        <button class="filter-btn" data-filter="7-10">7–10 лет</button>
+        <button class="filter-btn" data-filter="11-13">11–13 лет</button>
+        <button class="filter-btn" data-filter="14-17">14–17 лет</button>
+      </div>
+      <div class="filter-row" data-group="cat" role="group" aria-label="Фильтр по направлению">
+        <button class="filter-btn active" data-filter="all">Все направления</button>
+        <button class="filter-btn" data-filter="code">Программирование</button>
+        <button class="filter-btn" data-filter="game">Геймдев</button>
+        <button class="filter-btn" data-filter="robot">Робототехника</button>
+        <button class="filter-btn" data-filter="design">Дизайн</button>
+      </div>
+    </div>
+
+    <div class="courses-grid" id="coursesGrid"></div>
+  </div>
+</section>
+
+<!-- ============================ SCHEDULE ============================ -->
+<section id="schedule">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Расписание</span>
+      <h2>Выберите удобный филиал</h2>
+      <p>Актуальное расписание занятий по филиалам. Свободные места обновляются еженедельно.</p>
+    </div>
+
+    <div class="tabs reveal" id="branchTabs" role="tablist">
+      <button class="tab active" data-branch="center" role="tab" aria-selected="true">Центр</button>
+      <button class="tab" data-branch="north" role="tab" aria-selected="false">Северный</button>
+      <button class="tab" data-branch="online" role="tab" aria-selected="false">Онлайн</button>
+    </div>
+
+    <div class="schedule-panel active" data-panel="center">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>День</th><th>Время</th><th>Курс</th><th>Возраст</th><th>Места</th></tr></thead>
+          <tbody>
+            <tr><td>Пн / Ср</td><td>16:00–17:30</td><td>Scratch: первые игры</td><td>7–10</td><td><span class="pill">3 места</span></td></tr>
+            <tr><td>Вт / Чт</td><td>17:30–19:00</td><td>Python для начинающих</td><td>11–13</td><td><span class="pill">5 мест</span></td></tr>
+            <tr><td>Сб</td><td>11:00–13:00</td><td>Веб-разработка</td><td>14–17</td><td><span class="pill">2 места</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="branch-info">📍 ул. Технологическая, 12 · м. Центральная</p>
+    </div>
+
+    <div class="schedule-panel" data-panel="north">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>День</th><th>Время</th><th>Курс</th><th>Возраст</th><th>Места</th></tr></thead>
+          <tbody>
+            <tr><td>Пн / Пт</td><td>15:00–16:30</td><td>Робототехника LEGO</td><td>7–10</td><td><span class="pill">4 места</span></td></tr>
+            <tr><td>Ср</td><td>17:00–19:00</td><td>Создание игр на Unity</td><td>14–17</td><td><span class="pill">6 мест</span></td></tr>
+            <tr><td>Вс</td><td>12:00–13:30</td><td>Графический дизайн</td><td>11–13</td><td><span class="pill">3 места</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="branch-info">📍 пр. Северный, 48 · ТЦ «Орбита», 3 этаж</p>
+    </div>
+
+    <div class="schedule-panel" data-panel="online">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>День</th><th>Время</th><th>Курс</th><th>Возраст</th><th>Места</th></tr></thead>
+          <tbody>
+            <tr><td>Вт / Чт</td><td>18:00–19:30</td><td>Python: telegram-боты</td><td>14–17</td><td><span class="pill">8 мест</span></td></tr>
+            <tr><td>Сб</td><td>10:00–11:30</td><td>Scratch онлайн</td><td>7–10</td><td><span class="pill">7 мест</span></td></tr>
+            <tr><td>Вс</td><td>16:00–17:30</td><td>Веб: HTML/CSS/JS</td><td>11–13</td><td><span class="pill">5 мест</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="branch-info">🌐 Занятия в Zoom · запись уроков в личном кабинете</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ TEACHERS ============================ -->
+<section id="teachers">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Команда</span>
+      <h2>Наши преподаватели</h2>
+      <p>Практикующие разработчики и дизайнеры, которые умеют объяснять сложное простыми словами.</p>
+    </div>
+    <div class="teachers-grid">
+      <div class="teacher-card reveal">
+        <div class="teacher-photo" style="background-image:linear-gradient(135deg,#6366F1,#8B5CF6)"></div>
+        <div class="teacher-body"><h3>Анна Соколова</h3><div class="role">Python · Web</div><p>8 лет в backend-разработке, ведёт курсы для подростков 4 года.</p></div>
+      </div>
+      <div class="teacher-card reveal">
+        <div class="teacher-photo" style="background-image:linear-gradient(135deg,#22D3EE,#6366F1)"></div>
+        <div class="teacher-body"><h3>Игорь Лебедев</h3><div class="role">Геймдев · Unity</div><p>Геймдизайнер, выпустил 3 инди-игры. Учит детей делать собственные игры.</p></div>
+      </div>
+      <div class="teacher-card reveal">
+        <div class="teacher-photo" style="background-image:linear-gradient(135deg,#10B981,#22D3EE)"></div>
+        <div class="teacher-body"><h3>Мария Орлова</h3><div class="role">Робототехника</div><p>Инженер-робототехник, наставник команд-победителей городских соревнований.</p></div>
+      </div>
+      <div class="teacher-card reveal">
+        <div class="teacher-photo" style="background-image:linear-gradient(135deg,#8B5CF6,#22D3EE)"></div>
+        <div class="teacher-body"><h3>Дмитрий Воронов</h3><div class="role">UI/UX дизайн</div><p>Продуктовый дизайнер, учит детей мыслить интерфейсами и цветом.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ PORTFOLIO ============================ -->
+<section id="portfolio">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Портфолио</span>
+      <h2>Проекты наших учеников</h2>
+      <p>То, что дети создают на курсах: игры, сайты, приложения и роботы.</p>
+    </div>
+    <div class="portfolio-grid">
+      <div class="project reveal" tabindex="0"><img loading="lazy" src="https://images.unsplash.com/photo-1550745165-9bc0b252726f?auto=format&fit=crop&w=800&q=70" alt="Аркадная игра"><div class="overlay"><h3>Аркада «Космо-раннер»</h3><span>Scratch · 9 лет</span></div></div>
+      <div class="project reveal" tabindex="0"><img loading="lazy" src="https://images.unsplash.com/photo-1547658719-da2b51169166?auto=format&fit=crop&w=800&q=70" alt="Веб-сайт"><div class="overlay"><h3>Сайт-портфолио</h3><span>HTML/CSS · 13 лет</span></div></div>
+      <div class="project reveal" tabindex="0"><img loading="lazy" src="https://images.unsplash.com/photo-1561144257-e32e8efc6c4f?auto=format&fit=crop&w=800&q=70" alt="Робот"><div class="overlay"><h3>Робот-сортировщик</h3><span>LEGO Mindstorms · 11 лет</span></div></div>
+      <div class="project reveal" tabindex="0"><img loading="lazy" src="https://images.unsplash.com/photo-1556438064-2d7646166914?auto=format&fit=crop&w=800&q=70" alt="Мобильное приложение"><div class="overlay"><h3>Приложение «Эко-трекер»</h3><span>Python · 15 лет</span></div></div>
+      <div class="project reveal" tabindex="0"><img loading="lazy" src="https://images.unsplash.com/photo-1635070041078-e363dbe005cb?auto=format&fit=crop&w=800&q=70" alt="3D игра"><div class="overlay"><h3>3D-платформер</h3><span>Unity · 16 лет</span></div></div>
+      <div class="project reveal" tabindex="0"><img loading="lazy" src="https://images.unsplash.com/photo-1558655146-9f40138edfeb?auto=format&fit=crop&w=800&q=70" alt="Дизайн интерфейса"><div class="overlay"><h3>Дизайн мобильного банка</h3><span>UI/UX · 14 лет</span></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ REVIEWS ============================ -->
+<section id="reviews">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Отзывы</span>
+      <h2>Что говорят родители</h2>
+    </div>
+    <div class="slider reveal" id="slider">
+      <div class="slider-track-wrap">
+        <div class="slider-track" id="track">
+          <div class="review">
+            <div class="stars" aria-label="5 из 5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+            </div>
+            <p>«Сын ходит на Python уже полгода. Раньше сидел в играх, а теперь сам пишет ботов и горит этим. Преподаватель — золото!»</p>
+            <div class="author"><div class="avatar">Е</div><div><b>Елена</b><small>мама Артёма, 12 лет</small></div></div>
+          </div>
+          <div class="review">
+            <div class="stars" aria-label="5 из 5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+            </div>
+            <p>«Дочка занимается дизайном. Удобное расписание, классная атмосфера, ребёнок бежит на занятия с удовольствием. Рекомендую!»</p>
+            <div class="author"><div class="avatar">С</div><div><b>Светлана</b><small>мама Киры, 14 лет</small></div></div>
+          </div>
+          <div class="review">
+            <div class="stars" aria-label="5 из 5">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="#22D3EE"><path d="M12 2l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 15.9 6.8 18.1l1-5.8L3.5 8.2l5.9-.9z"/></svg>
+            </div>
+            <p>«Брали робототехнику для младшего. За год ребёнок собрал и запрограммировал своего первого робота. Гордимся всей семьёй!»</p>
+            <div class="author"><div class="avatar">А</div><div><b>Алексей</b><small>папа Миши, 9 лет</small></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="slider-dots" id="dots"></div>
+      <div class="slider-arrows">
+        <button class="arrow" id="prev" aria-label="Предыдущий отзыв">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M15 6l-6 6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <button class="arrow" id="next" aria-label="Следующий отзыв">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M9 6l6 6-6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FAQ ============================ -->
+<section id="faq">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Вопросы</span>
+      <h2>Частые вопросы</h2>
+    </div>
+    <div class="faq-list" id="faqList">
+      <div class="faq-item open">
+        <button class="faq-q" aria-expanded="true">Нужны ли ребёнку базовые знания, чтобы начать?<span class="chev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="faq-a"><p>Нет. Мы начинаем с самых основ и подбираем программу под возраст и уровень. Курсы для 7-летних не требуют ничего, кроме умения читать.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Какое оборудование нужно дома?<span class="chev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="faq-a"><p>Для очных занятий ничего — всё оборудование в классах. Для онлайн нужен компьютер или ноутбук с доступом в интернет и веб-камера.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Можно ли прийти на пробное занятие?<span class="chev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="faq-a"><p>Да, первое пробное занятие бесплатное. Оставьте заявку в форме ниже — мы свяжемся и подберём удобное время.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Что получает ребёнок в конце курса?<span class="chev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="faq-a"><p>Готовое портфолио проектов, сертификат об окончании модуля и реальные навыки, которые пригодятся в школе, олимпиадах и будущей профессии.</p></div>
+      </div>
+      <div class="faq-item">
+        <button class="faq-q" aria-expanded="false">Как происходит оплата?<span class="chev"><svg width="20" height="20" viewBox="0 0 24 24" fill="none"><path d="M6 9l6 6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+        <div class="faq-a"><p>Помесячно или за модуль со скидкой. Доступна оплата материнским капиталом и налоговый вычет. Подробности — у администратора филиала.</p></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ FORM ============================ -->
+<section id="form-section">
+  <div class="container">
+    <div class="section-head reveal">
+      <span class="eyebrow">Запись</span>
+      <h2>Запишитесь на пробный урок</h2>
+      <p>Оставьте заявку — администратор перезвонит в течение дня и подберёт курс и время.</p>
+    </div>
+    <form class="form-wrap reveal" id="regForm" novalidate>
+      <div class="field">
+        <label for="name">Имя ребёнка</label>
+        <input type="text" id="name" name="name" placeholder="Например, Артём" autocomplete="off">
+        <div class="err-msg">Пожалуйста, введите имя (минимум 2 буквы).</div>
+      </div>
+      <div class="form-row">
+        <div class="field">
+          <label for="age">Возраст</label>
+          <select id="age" name="age">
+            <option value="">Выберите</option>
+            <option>7</option><option>8</option><option>9</option><option>10</option>
+            <option>11</option><option>12</option><option>13</option><option>14</option>
+            <option>15</option><option>16</option><option>17</option>
+          </select>
+          <div class="err-msg">Укажите возраст.</div>
+        </div>
+        <div class="field">
+          <label for="phone">Телефон</label>
+          <input type="tel" id="phone" name="phone" placeholder="+7 (___) ___-__-__" autocomplete="off">
+          <div class="err-msg">Введите корректный номер телефона.</div>
+        </div>
+      </div>
+      <div class="field">
+        <label for="course">Курс</label>
+        <select id="course" name="course">
+          <option value="">Выберите направление</option>
+          <option>Программирование</option>
+          <option>Геймдев</option>
+          <option>Робототехника</option>
+          <option>Дизайн</option>
+          <option>Ещё не определились</option>
+        </select>
+        <div class="err-msg">Выберите курс.</div>
+      </div>
+      <button type="submit" class="btn btn-primary">Отправить заявку</button>
+    </form>
+  </div>
+</section>
+
+<!-- ============================ CONTACTS ============================ -->
+<section id="contacts">
+  <div class="container">
+    <div class="contacts-grid">
+      <div class="contacts-info reveal">
+        <span class="eyebrow">Контакты</span>
+        <h2>Приходите в гости</h2>
+        <div class="contact-line">
+          <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 21s-7-5.5-7-11a7 7 0 0114 0c0 5.5-7 11-7 11z" stroke="#22D3EE" stroke-width="2" stroke-linejoin="round"/><circle cx="12" cy="10" r="2.5" stroke="#22D3EE" stroke-width="2"/></svg></span>
+          <div>г. Москва, ул. Технологическая, 12<small>Главный офис · Центральный филиал</small></div>
+        </div>
+        <div class="contact-line">
+          <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 5l3-1 2 4-2 2a12 12 0 005 5l2-2 4 2-1 3a2 2 0 01-2 1A16 16 0 013 7a2 2 0 011-2z" stroke="#22D3EE" stroke-width="2" stroke-linejoin="round"/></svg></span>
+          <div><a href="tel:+74951234567">+7 (495) 123-45-67</a><small>Ежедневно 9:00–21:00</small></div>
+        </div>
+        <div class="contact-line">
+          <span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="14" rx="3" stroke="#22D3EE" stroke-width="2"/><path d="M4 7l8 6 8-6" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><a href="mailto:hello@kiberone.ru">hello@kiberone.ru</a><small>Ответим в течение часа</small></div>
+        </div>
+        <div class="socials">
+          <a href="#" aria-label="Telegram"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M21 4L3 11l5 2 2 6 3-4 5 4 3-15z" stroke="#94A3B8" stroke-width="2" stroke-linejoin="round"/></svg></a>
+          <a href="#" aria-label="ВКонтакте"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M4 8c1 6 4 9 9 9h1v-3c1 0 2 1 3 2l1 1h3c-1-2-2-3-3-4 0-1 2-2 2-5h-3c-1 2-2 3-3 4V8h-3v4c-2-1-3-3-3-4H4z" stroke="#94A3B8" stroke-width="1.6" stroke-linejoin="round"/></svg></a>
+          <a href="#" aria-label="YouTube"><svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="6" width="18" height="12" rx="4" stroke="#94A3B8" stroke-width="2"/><path d="M11 9.5l4 2.5-4 2.5z" fill="#94A3B8"/></svg></a>
+        </div>
+      </div>
+      <div class="map-wrap reveal">
+        <iframe
+          title="Карта — Kiberone"
+          loading="lazy"
+          src="https://www.openstreetmap.org/export/embed.html?bbox=37.60%2C55.74%2C37.64%2C55.76&layer=mapnik&marker=55.75%2C37.62"
+          referrerpolicy="no-referrer-when-downgrade"></iframe>
+      </div>
+    </div>
+  </div>
+  <div class="footer">
+    <div class="container">
+      <a href="#hero" class="logo" style="font-size:18px">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="4" stroke="#22D3EE" stroke-width="2"/><path d="M8 8l-2 4 2 4M16 8l2 4-2 4M13 7l-2 10" stroke="#6366F1" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Kiber<span>one</span>
+      </a>
+      <p>© 2026 Kiberone — школа программирования для детей. Все права защищены.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================ SCROLL TO TOP ============================ -->
+<button class="to-top" id="toTop" aria-label="Наверх">
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none"><path d="M12 19V6M6 12l6-6 6 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+</button>
+
+<!-- ============================ MODAL ============================ -->
+<div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <button class="close" id="modalClose" aria-label="Закрыть">&times;</button>
+    <div class="check">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="10" stroke="#10B981" stroke-width="2"/><path d="M8 12.5l2.5 2.5L16 9.5" stroke="#10B981" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+    <h3 id="modalTitle">Заявка отправлена!</h3>
+    <p>Спасибо! Мы получили вашу заявку и перезвоним в ближайшее время, чтобы записать ребёнка на пробный урок.</p>
+    <button class="btn btn-primary" id="modalOk" style="width:100%">Отлично</button>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   COURSES DATA + RENDER + FILTER
+   ============================================================ */
+const COURSES=[
+  {title:'Scratch: первые игры',cat:'game',catLabel:'Геймдев',age:'7-10',pop:true,desc:'Визуальное программирование. Ребёнок создаёт первые игры и анимации без единой строчки кода.',dur:'3 мес',lvl:'с нуля',grad:'linear-gradient(135deg,#6366F1,#8B5CF6)'},
+  {title:'Python для начинающих',cat:'code',catLabel:'Программирование',age:'11-13',pop:true,desc:'Настоящий язык программирования: переменные, циклы, функции и первые консольные программы.',dur:'6 мес',lvl:'с нуля',grad:'linear-gradient(135deg,#22D3EE,#6366F1)'},
+  {title:'Веб-разработка',cat:'code',catLabel:'Программирование',age:'14-17',pop:false,desc:'HTML, CSS и JavaScript. Создаём адаптивные сайты и интерактивные веб-приложения.',dur:'6 мес',lvl:'базовый',grad:'linear-gradient(135deg,#8B5CF6,#22D3EE)'},
+  {title:'Робототехника LEGO',cat:'robot',catLabel:'Робототехника',age:'7-10',pop:false,desc:'Сборка и программирование роботов из LEGO. Датчики, моторы и первые алгоритмы.',dur:'4 мес',lvl:'с нуля',grad:'linear-gradient(135deg,#10B981,#22D3EE)'},
+  {title:'Создание игр на Unity',cat:'game',catLabel:'Геймдев',age:'14-17',pop:true,desc:'Полноценная разработка 2D/3D игр на движке Unity и языке C#. От идеи до готового билда.',dur:'8 мес',lvl:'базовый',grad:'linear-gradient(135deg,#6366F1,#10B981)'},
+  {title:'Графический дизайн',cat:'design',catLabel:'Дизайн',age:'11-13',pop:false,desc:'Композиция, цвет и типографика. Создаём постеры, логотипы и обложки в Figma.',dur:'4 мес',lvl:'с нуля',grad:'linear-gradient(135deg,#8B5CF6,#6366F1)'},
+  {title:'Python: telegram-боты',cat:'code',catLabel:'Программирование',age:'14-17',pop:false,desc:'Учимся писать чат-ботов, работать с API и базами данных. Реальные мини-проекты.',dur:'5 мес',lvl:'средний',grad:'linear-gradient(135deg,#22D3EE,#8B5CF6)'},
+  {title:'UI/UX дизайн',cat:'design',catLabel:'Дизайн',age:'14-17',pop:false,desc:'Проектирование интерфейсов приложений: прототипы, пользовательские сценарии, Figma.',dur:'5 мес',lvl:'базовый',grad:'linear-gradient(135deg,#6366F1,#22D3EE)'},
+  {title:'Робо-чемпионат',cat:'robot',catLabel:'Робототехника',age:'11-13',pop:false,desc:'Продвинутая робототехника и подготовка к соревнованиям. Командная работа и инженерия.',dur:'6 мес',lvl:'средний',grad:'linear-gradient(135deg,#10B981,#6366F1)'}
+];
+
+const catIcons={
+  code:'<path d="M8 6l-4 6 4 6M16 6l4 6-4 6M14 4l-4 16" stroke="#22D3EE" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  game:'<rect x="3" y="8" width="18" height="9" rx="4" stroke="#22D3EE" stroke-width="2"/><path d="M7 11v3M5.5 12.5h3" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/><circle cx="16" cy="11.5" r="1" fill="#22D3EE"/><circle cx="18" cy="13.5" r="1" fill="#22D3EE"/>',
+  robot:'<rect x="5" y="8" width="14" height="11" rx="3" stroke="#22D3EE" stroke-width="2"/><circle cx="9" cy="13" r="1.3" fill="#22D3EE"/><circle cx="15" cy="13" r="1.3" fill="#22D3EE"/><path d="M12 8V4M9 4h6" stroke="#22D3EE" stroke-width="2" stroke-linecap="round"/>',
+  design:'<path d="M12 3a9 9 0 100 18c1.5 0 2-1 2-2s-1-1-1-2 1-2 2-2h2a4 4 0 004-4c0-3.9-4-6-9-6z" stroke="#22D3EE" stroke-width="2" stroke-linejoin="round"/><circle cx="8" cy="11" r="1" fill="#22D3EE"/><circle cx="12" cy="8" r="1" fill="#22D3EE"/><circle cx="16" cy="11" r="1" fill="#22D3EE"/>'
+};
+const calIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><rect x="3" y="5" width="18" height="16" rx="2" stroke="#94A3B8" stroke-width="2"/><path d="M3 9h18M8 3v4M16 3v4" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/></svg>';
+const clockIcon='<svg width="16" height="16" viewBox="0 0 24 24" fill="none"><circle cx="12" cy="12" r="9" stroke="#94A3B8" stroke-width="2"/><path d="M12 7v5l3 2" stroke="#94A3B8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+
+const grid=document.getElementById('coursesGrid');
+let activeAge='all',activeCat='all';
+
+function renderCourses(){
+  const list=COURSES.filter(c=>(activeAge==='all'||c.age===activeAge)&&(activeCat==='all'||c.cat===activeCat));
+  grid.innerHTML='';
+  if(!list.length){
+    grid.innerHTML='<div class="no-courses"><svg width="56" height="56" viewBox="0 0 24 24" fill="none"><circle cx="11" cy="11" r="7" stroke="#94A3B8" stroke-width="2"/><path d="M21 21l-4-4" stroke="#94A3B8" stroke-width="2" stroke-linecap="round"/></svg><h3>Курсы не найдены</h3><p>Попробуйте изменить параметры фильтра.</p></div>';
+    return;
+  }
+  list.forEach((c,i)=>{
+    const el=document.createElement('article');
+    el.className='course-card';
+    el.style.animationDelay=(i*0.05)+'s';
+    el.innerHTML=
+      (c.pop?'<span class="badge-pop">★ Популярный</span>':'')+
+      '<div class="course-thumb" style="background:'+c.grad+'">'+
+        '<span class="cat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" style="margin-right:5px">'+catIcons[c.cat]+'</svg>'+c.catLabel+'</span>'+
+      '</div>'+
+      '<div class="course-body">'+
+        '<h3>'+c.title+'</h3>'+
+        '<p>'+c.desc+'</p>'+
+        '<div class="course-meta">'+
+          '<span>'+calIcon+' '+c.age+' лет</span>'+
+          '<span>'+clockIcon+' '+c.dur+' · '+c.lvl+'</span>'+
+        '</div>'+
+        '<a href="#form-section" class="btn btn-primary btn-sm">Записаться</a>'+
+      '</div>';
+    grid.appendChild(el);
+  });
+}
+renderCourses();
+
+document.querySelectorAll('.filter-row').forEach(function(row){
+  const group=row.dataset.group;
+  row.addEventListener('click',function(e){
+    const btn=e.target.closest('.filter-btn');
+    if(!btn)return;
+    row.querySelectorAll('.filter-btn').forEach(function(b){b.classList.remove('active');});
+    btn.classList.add('active');
+    if(group==='age')activeAge=btn.dataset.filter;else activeCat=btn.dataset.filter;
+    renderCourses();
+  });
+});
+
+/* ============================================================
+   BURGER MENU
+   ============================================================ */
+const burger=document.getElementById('burger');
+const menu=document.getElementById('menu');
+function closeMenu(){menu.classList.remove('open');burger.classList.remove('open');burger.setAttribute('aria-expanded','false');}
+burger.addEventListener('click',function(){
+  const open=menu.classList.toggle('open');
+  burger.classList.toggle('open',open);
+  burger.setAttribute('aria-expanded',String(open));
+});
+menu.addEventListener('click',function(e){if(e.target.closest('a'))closeMenu();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape')closeMenu();});
+document.addEventListener('click',function(e){
+  if(menu.classList.contains('open')&&!menu.contains(e.target)&&!burger.contains(e.target))closeMenu();
+});
+
+/* ============================================================
+   SMOOTH SCROLL (anchor)
+   ============================================================ */
+document.querySelectorAll('a[href^="#"]').forEach(function(a){
+  a.addEventListener('click',function(e){
+    const id=a.getAttribute('href');
+    if(id.length<2)return;
+    const target=document.querySelector(id);
+    if(!target)return;
+    e.preventDefault();
+    target.scrollIntoView({behavior:'smooth',block:'start'});
+  });
+});
+
+/* ============================================================
+   SCHEDULE TABS
+   ============================================================ */
+const tabs=document.querySelectorAll('#branchTabs .tab');
+const panels=document.querySelectorAll('.schedule-panel');
+tabs.forEach(function(tab){
+  tab.addEventListener('click',function(){
+    tabs.forEach(function(t){t.classList.remove('active');t.setAttribute('aria-selected','false');});
+    tab.classList.add('active');tab.setAttribute('aria-selected','true');
+    panels.forEach(function(p){p.classList.toggle('active',p.dataset.panel===tab.dataset.branch);});
+  });
+});
+
+/* ============================================================
+   FAQ ACCORDION (single open)
+   ============================================================ */
+document.querySelectorAll('.faq-item').forEach(function(item){
+  const q=item.querySelector('.faq-q');
+  const a=item.querySelector('.faq-a');
+  if(item.classList.contains('open'))a.style.maxHeight=a.scrollHeight+'px';
+  q.addEventListener('click',function(){
+    const isOpen=item.classList.contains('open');
+    document.querySelectorAll('.faq-item').forEach(function(it){
+      it.classList.remove('open');
+      it.querySelector('.faq-q').setAttribute('aria-expanded','false');
+      it.querySelector('.faq-a').style.maxHeight=null;
+    });
+    if(!isOpen){
+      item.classList.add('open');
+      q.setAttribute('aria-expanded','true');
+      a.style.maxHeight=a.scrollHeight+'px';
+    }
+  });
+});
+
+/* ============================================================
+   REVIEWS SLIDER (arrows + drag + dots)
+   ============================================================ */
+(function(){
+  const track=document.getElementById('track');
+  const slides=track.children;
+  const total=slides.length;
+  const dotsWrap=document.getElementById('dots');
+  let index=0,startX=0,curX=0,dragging=false,width=0;
+
+  for(let i=0;i<total;i++){
+    const d=document.createElement('button');
+    d.className='dot'+(i===0?' active':'');
+    d.setAttribute('aria-label','Отзыв '+(i+1));
+    (function(idx){d.addEventListener('click',function(){go(idx);});})(i);
+    dotsWrap.appendChild(d);
+  }
+  const dots=dotsWrap.children;
+
+  function setW(){width=track.parentElement.offsetWidth;}
+  setW();window.addEventListener('resize',function(){setW();go(index);});
+
+  function go(i){
+    index=Math.max(0,Math.min(total-1,i));
+    track.style.transform='translateX('+(-index*width)+'px)';
+    for(let k=0;k<dots.length;k++)dots[k].classList.toggle('active',k===index);
+  }
+  document.getElementById('next').addEventListener('click',function(){go(index+1);});
+  document.getElementById('prev').addEventListener('click',function(){go(index-1);});
+
+  function down(x){dragging=true;startX=x;curX=x;track.classList.add('dragging');}
+  function move(x){if(!dragging)return;curX=x;const dx=curX-startX;track.style.transform='translateX('+(-index*width+dx)+'px)';}
+  function up(){
+    if(!dragging)return;dragging=false;track.classList.remove('dragging');
+    const dx=curX-startX;
+    if(Math.abs(dx)>width*0.18)go(index+(dx<0?1:-1));else go(index);
+  }
+  track.addEventListener('mousedown',function(e){e.preventDefault();down(e.clientX);});
+  window.addEventListener('mousemove',function(e){move(e.clientX);});
+  window.addEventListener('mouseup',up);
+  track.addEventListener('touchstart',function(e){down(e.touches[0].clientX);},{passive:true});
+  track.addEventListener('touchmove',function(e){move(e.touches[0].clientX);},{passive:true});
+  track.addEventListener('touchend',up);
+})();
+
+/* ============================================================
+   COUNTERS (requestAnimationFrame on intersection)
+   ============================================================ */
+function animateCount(el){
+  const target=+el.dataset.count;
+  const suffix=el.dataset.suffix||'';
+  const dur=1600;let start=null;
+  function step(ts){
+    if(!start)start=ts;
+    const p=Math.min((ts-start)/dur,1);
+    const eased=1-Math.pow(1-p,3);
+    el.textContent=Math.floor(eased*target).toLocaleString('ru-RU')+suffix;
+    if(p<1)requestAnimationFrame(step);else el.textContent=target.toLocaleString('ru-RU')+suffix;
+  }
+  requestAnimationFrame(step);
+}
+const countObserver=new IntersectionObserver(function(entries,obs){
+  entries.forEach(function(en){if(en.isIntersecting){animateCount(en.target);obs.unobserve(en.target);}});
+},{threshold:.5});
+document.querySelectorAll('.num[data-count]').forEach(function(el){countObserver.observe(el);});
+
+/* ============================================================
+   REVEAL ON SCROLL (fadeInUp)
+   ============================================================ */
+const revealObserver=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){if(en.isIntersecting){en.target.classList.add('in');revealObserver.unobserve(en.target);}});
+},{threshold:.12});
+document.querySelectorAll('.reveal').forEach(function(el){revealObserver.observe(el);});
+
+/* ============================================================
+   ACTIVE MENU LINK (IntersectionObserver)
+   ============================================================ */
+const navLinks=document.querySelectorAll('.menu a');
+const sections=[].slice.call(navLinks).map(function(a){return document.querySelector(a.getAttribute('href'));}).filter(Boolean);
+const menuObserver=new IntersectionObserver(function(entries){
+  entries.forEach(function(en){
+    if(en.isIntersecting){
+      const id='#'+en.target.id;
+      navLinks.forEach(function(a){a.classList.toggle('active',a.getAttribute('href')===id);});
+    }
+  });
+},{rootMargin:'-45% 0px -50% 0px'});
+sections.forEach(function(s){menuObserver.observe(s);});
+
+/* ============================================================
+   SCROLL TO TOP
+   ============================================================ */
+const toTop=document.getElementById('toTop');
+window.addEventListener('scroll',function(){toTop.classList.toggle('show',window.scrollY>600);},{passive:true});
+toTop.addEventListener('click',function(){window.scrollTo({top:0,behavior:'smooth'});});
+
+/* ============================================================
+   FORM VALIDATION + MODAL
+   ============================================================ */
+const form=document.getElementById('regForm');
+const phoneRe=/^(\+7|8)[\s(]*\d{3}[\s)]*[\s-]?\d{3}[\s-]?\d{2}[\s-]?\d{2}$/;
+
+function setError(id,on){
+  document.getElementById(id).closest('.field').classList.toggle('error',on);
+}
+form.addEventListener('submit',function(e){
+  e.preventDefault();
+  let ok=true;
+  const name=document.getElementById('name').value.trim();
+  const age=document.getElementById('age').value;
+  const phone=document.getElementById('phone').value.trim();
+  const course=document.getElementById('course').value;
+
+  if(name.length<2){setError('name',true);ok=false;}else setError('name',false);
+  if(!age){setError('age',true);ok=false;}else setError('age',false);
+  if(!phoneRe.test(phone)){setError('phone',true);ok=false;}else setError('phone',false);
+  if(!course){setError('course',true);ok=false;}else setError('course',false);
+
+  if(ok){openModal();form.reset();}
+  else{const f=form.querySelector('.field.error input,.field.error select');if(f)f.focus();}
+});
+['name','phone'].forEach(function(id){
+  document.getElementById(id).addEventListener('input',function(){setError(id,false);});
+});
+['age','course'].forEach(function(id){
+  document.getElementById(id).addEventListener('change',function(){setError(id,false);});
+});
+
+const backdrop=document.getElementById('modalBackdrop');
+let lastFocus=null;
+function openModal(){
+  lastFocus=document.activeElement;
+  backdrop.classList.add('show');
+  document.body.classList.add('modal-open');
+  document.getElementById('modalOk').focus();
+}
+function closeModal(){
+  backdrop.classList.remove('show');
+  document.body.classList.remove('modal-open');
+  if(lastFocus)lastFocus.focus();
+}
+document.getElementById('modalClose').addEventListener('click',closeModal);
+document.getElementById('modalOk').addEventListener('click',closeModal);
+backdrop.addEventListener('click',function(e){if(e.target===backdrop)closeModal();});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&backdrop.classList.contains('show'))closeModal();});
+
+/* ============================================================
+   CODE PARTICLES (hero)
+   ============================================================ */
+(function(){
+  const wrap=document.getElementById('particles');
+  if(!wrap)return;
+  if(window.matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const snippets=['{ }','</>','()','01','#!','=>','[]','&&','++','::','if','for','var','10'];
+  const COUNT=22;
+  for(let i=0;i<COUNT;i++){
+    const s=document.createElement('span');
+    s.className='code-particle';
+    s.textContent=snippets[Math.floor(Math.random()*snippets.length)];
+    s.style.left=Math.random()*100+'%';
+    s.style.fontSize=(11+Math.random()*10)+'px';
+    s.style.animationDuration=(7+Math.random()*9)+'s';
+    s.style.animationDelay=(-Math.random()*12)+'s';
+    s.style.opacity=(.2+Math.random()*.4).toFixed(2);
+    wrap.appendChild(s);
+  }
+})();
+
+/* ============================================================
+   THREE.JS HERO LOGO (with graceful fallback)
+   ============================================================ */
+(function(){
+  const canvas=document.getElementById('hero-canvas');
+  const fallback=document.getElementById('hero-fallback');
+  function showFallback(){if(fallback)fallback.style.display='flex';if(canvas)canvas.style.display='none';}
+
+  if(typeof THREE==='undefined'||!canvas){showFallback();return;}
+
+  let renderer;
+  try{
+    renderer=new THREE.WebGLRenderer({canvas:canvas,alpha:true,antialias:true});
+  }catch(err){showFallback();return;}
+
+  const reduce=window.matchMedia('(prefers-reduced-motion:reduce)').matches;
+  const scene=new THREE.Scene();
+  const camera=new THREE.PerspectiveCamera(45,1,0.1,100);
+  camera.position.set(0,0,6);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+
+  const group=new THREE.Group();
+  const geo=new THREE.IcosahedronGeometry(1.4,0);
+  const mat=new THREE.MeshStandardMaterial({
+    color:0x6366F1,metalness:0.25,roughness:0.45,
+    emissive:0x22D3EE,emissiveIntensity:0.35,flatShading:true
+  });
+  const mesh=new THREE.Mesh(geo,mat);
+  group.add(mesh);
+
+  const wire=new THREE.Mesh(
+    new THREE.IcosahedronGeometry(1.42,0),
+    new THREE.MeshBasicMaterial({color:0x22D3EE,wireframe:true,transparent:true,opacity:0.18})
+  );
+  group.add(wire);
+
+  const torus=new THREE.Mesh(
+    new THREE.TorusGeometry(2.3,0.06,16,80),
+    new THREE.MeshStandardMaterial({color:0x8B5CF6,emissive:0x6366F1,emissiveIntensity:0.4,metalness:0.4,roughness:0.4})
+  );
+  torus.rotation.x=Math.PI/2.4;
+  group.add(torus);
+  scene.add(group);
+
+  scene.add(new THREE.AmbientLight(0x335577,0.6));
+  const key=new THREE.DirectionalLight(0xffffff,1.1);key.position.set(4,5,6);scene.add(key);
+  const fill=new THREE.DirectionalLight(0x6366F1,0.7);fill.position.set(-5,-2,3);scene.add(fill);
+  const rim=new THREE.PointLight(0x22D3EE,1.4,30);rim.position.set(-4,3,-5);scene.add(rim);
+
+  let targetX=0,targetY=0,curX=0,curY=0;
+  window.addEventListener('mousemove',function(e){
+    const x=(e.clientX/window.innerWidth)*2-1;
+    const y=(e.clientY/window.innerHeight)*2-1;
+    targetX=y*0.4;targetY=x*0.6;
+  });
+
+  function resize(){
+    const w=canvas.clientWidth||canvas.offsetWidth;
+    const h=canvas.clientHeight||canvas.offsetHeight;
+    if(w===0||h===0)return;
+    renderer.setSize(w,h,false);
+    camera.aspect=w/h;camera.updateProjectionMatrix();
+  }
+  window.addEventListener('resize',resize);
+  resize();
+
+  let raf;
+  function animate(){
+    raf=requestAnimationFrame(animate);
+    if(!reduce){
+      group.rotation.y+=0.004;
+      mesh.rotation.x+=0.002;
+      torus.rotation.z+=0.006;
+    }
+    curX+=(targetX-curX)*0.05;
+    curY+=(targetY-curY)*0.05;
+    group.rotation.x=curX;
+    group.position.x=curY*0.3;
+    renderer.render(scene,camera);
+  }
+  animate();
+
+  canvas.addEventListener('webglcontextlost',function(e){e.preventDefault();cancelAnimationFrame(raf);showFallback();});
+})();
+</script>
+</body>
+</html>
